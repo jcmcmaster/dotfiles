@@ -72,7 +72,9 @@ sudo darwin-rebuild switch --flake .#home --impure   # or .#work
 
 Use `/bin/zsh` as the macOS login shell. If `dscl . -read "/Users/$USER" UserShell` shows an old Homebrew zsh path, run `chsh -s /bin/zsh` once. Before the first Home Manager switch with this config, back up any existing `~/.zshenv` (especially one pointing at the old `dotfiles/mac` directory) so Home Manager can install its own. It keeps the managed zsh files in `~/.config/zsh`.
 
-Ghostty and WezTerm open Fish explicitly. For Herdr, leave `terminal.default_shell` unset to use `$SHELL`. After changing the account shell, log out and back in and restart any running Herdr server from the new session when you're ready to close its panes. For a Fish pane, run `exec "$HOME/.nix-profile/bin/fish" -l`.
+The repo's [Ghostty config](ghostty/config) and [WezTerm config](wezterm/wezterm.lua) explicitly launch Fish. If you haven't installed them, link the `ghostty/` and `wezterm/` directories to `~/.config/ghostty` and `~/.config/wezterm`, respectively, or copy the shell settings into your existing configs.
+
+For Herdr, leave `terminal.default_shell` unset to use `$SHELL`. After changing the account shell, log out and back in and restart any running Herdr server from the new session when you're ready to close its panes. For a Fish pane, run `exec "$HOME/.nix-profile/bin/fish" -l`.
 
 The old Fish setup may have saved the Homebrew directories in the universal `fish_user_paths` variable. If Fish and zsh resolve a tool differently, check `set --show fish_user_paths` in Fish and remove only the stale Homebrew entries.
 

@@ -7,6 +7,16 @@
   email,
   ...
 }:
+let
+  corporateCa = "$HOME/.corporate-ca.pem";
+  combinedCaBundle = "$HOME/.combined-ca-bundle.pem";
+  corporateCaVariables = {
+    NIX_SSL_CERT_FILE = combinedCaBundle;
+    SSL_CERT_FILE = combinedCaBundle;
+    NODE_EXTRA_CA_CERTS = corporateCa;
+    GIT_SSL_CAINFO = combinedCaBundle;
+  };
+in
 {
   home = {
     username = username;
@@ -29,13 +39,6 @@
         fi
       done
       unset shell_path
-
-      if [ -r "$HOME/.corporate-ca.pem" ] && [ -r "$HOME/.combined-ca-bundle.pem" ]; then
-        export NIX_SSL_CERT_FILE="$HOME/.combined-ca-bundle.pem"
-        export SSL_CERT_FILE="$HOME/.combined-ca-bundle.pem"
-        export NODE_EXTRA_CA_CERTS="$HOME/.corporate-ca.pem"
-        export GIT_SSL_CAINFO="$HOME/.combined-ca-bundle.pem"
-      fi
     '';
     stateVersion = "23.11"; # Don't change this
     packages = with pkgs; [
@@ -81,11 +84,26 @@
     package = null;
     dotDir = "${config.xdg.configHome}/zsh";
     enableCompletion = false;
+    envExtra = ''
+      # Check again in child shells after the certificates have been installed.
+      if [ -r "${corporateCa}" ] && [ -r "${combinedCaBundle}" ]; then
+        ${lib.concatMapAttrsStringSep "\n  " (
+          name: path: ''export ${name}="${path}"''
+        ) corporateCaVariables}
+      fi
+    '';
   };
 
   # friendly interactive shell
   programs.fish = {
     enable = true;
+    shellInit = ''
+      if test -r "${corporateCa}"; and test -r "${combinedCaBundle}"
+        ${lib.concatMapAttrsStringSep "\n  " (
+          name: path: ''set -gx ${name} "${path}"''
+        ) corporateCaVariables}
+      end
+    '';
     shellAliases = {
       cd = "z";
       diff = "nvim -d";
