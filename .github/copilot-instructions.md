@@ -6,7 +6,7 @@ Cross-platform dotfiles for macOS, Windows, and WSL/Linux. Configs are organized
 
 | Directory | Platform | What it configures |
 |---|---|---|
-| `nix/` | macOS | Home Manager (standalone) for user profile; optional nix-darwin for system-level (Homebrew, Fish login shell) |
+| `nix/` | macOS | Home Manager (standalone) for user profile and shared Fish/zsh environment; optional nix-darwin for system PATH and Homebrew |
 | `nvim/` | All | Neovim — shared across all platforms |
 | `pwsh/` | Windows | PowerShell profile + winget bootstrap script |
 | `zsh/` | WSL/Linux | ZSH config + full bootstrap script |

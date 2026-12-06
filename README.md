@@ -45,7 +45,7 @@ home-manager switch --flake .#home --impure   # home machine
 home-manager switch --flake .#work --impure   # work machine
 ```
 
-**System-level** (Homebrew casks, Fish login shell — only when needed):
+**System-level** (Homebrew packages and casks, system PATH — only when needed):
 
 ```bash
 # First run (darwin-rebuild not yet on PATH):
@@ -67,6 +67,14 @@ sudo darwin-rebuild switch --flake .#home --impure   # or .#work
 ```
 
 `--impure` is required: the flake resolves the username from `$SUDO_USER` when run with `sudo`, otherwise it falls back to `$USER`. That avoids hardcoding a username while keeping Home Manager and nix-darwin aligned.
+
+#### Login shell and terminal shell
+
+Use `/bin/zsh` as the macOS login shell. If `dscl . -read "/Users/$USER" UserShell` shows an old Homebrew zsh path, run `chsh -s /bin/zsh` once. Before the first Home Manager switch with this config, back up any existing `~/.zshenv` (especially one pointing at the old `dotfiles/mac` directory) so Home Manager can install its own. It keeps the managed zsh files in `~/.config/zsh`.
+
+Ghostty and WezTerm open Fish explicitly. For Herdr, leave `terminal.default_shell` unset to use `$SHELL`. After changing the account shell, log out and back in and restart any running Herdr server from the new session when you're ready to close its panes. For a Fish pane, run `exec "$HOME/.nix-profile/bin/fish" -l`.
+
+The old Fish setup may have saved the Homebrew directories in the universal `fish_user_paths` variable. If Fish and zsh resolve a tool differently, check `set --show fish_user_paths` in Fish and remove only the stale Homebrew entries.
 
 #### Per-machine identity
 
@@ -231,7 +239,7 @@ Lock file: `nvim-pack-lock.json` pins exact plugin commits for reproducible inst
 Declarative macOS setup with two independent paths:
 
 - **Home Manager (standalone)** — manages the user profile: packages, shell, prompt, git, programs. Run with `home-manager switch` (no sudo).
-- **nix-darwin** — manages system-level concerns only: Fish login shell, Homebrew casks, Determinate Nix compat. It also runs Homebrew auto-update and upgrades during activation. Run with `sudo darwin-rebuild switch --flake .#home` or `.#work` when needed.
+- **nix-darwin** — manages system PATH, Fish system integration, Homebrew, and Determinate Nix compatibility. It also runs Homebrew auto-update and upgrades during activation. Run with `sudo darwin-rebuild switch --flake .#home --impure` or `.#work` when needed.
 
 The flake exports both `homeConfigurations` and `darwinConfigurations`. They are independent — Home Manager is **not** wired through nix-darwin.
 
@@ -245,7 +253,7 @@ nix/
 │   ├── home.nix      Home-only user packages (`ffmpeg`)
 │   └── work.nix      Work-only user overrides (currently empty placeholder)
 └── nix-darwin/
-    ├── common.nix    Shared system settings: user, Fish login shell, Homebrew, shared casks, Determinate Nix compat
+    ├── common.nix    Shared system PATH, Fish integration, Homebrew, shared casks, Determinate Nix compat
     ├── home.nix      Home-only Homebrew packages and casks (e.g. `exercism`, `karabiner-elements`, `steam`)
     └── work.nix      Work-only system overrides (currently empty placeholder)
 ```
@@ -254,7 +262,7 @@ The flake exports `homeConfigurations."work"` / `"home"` and `darwinConfiguratio
 
 Both output sets are generated from the same `profiles` list in `flake.nix`. Each configuration loads `common.nix` and the matching `home.nix` or `work.nix` from its own directory.
 
-**Shell:** Fish with vi key bindings, zoxide (`cd → z`), fzf integration.
+**Shells:** `/bin/zsh` is the login shell; Fish is the interactive default in Ghostty and WezTerm, with zoxide (`cd → z`) and fzf integration. Both shells load Home Manager's shared environment, including `~/.local/bin` and mise shims. Fish also activates mise at the prompt. Use `mise exec -- <command>` when a script needs mise's project environment variables as well as its tools.
 
 **Prompt:** Starship with `nerd-font-symbols` preset.
 
@@ -269,7 +277,7 @@ Both output sets are generated from the same `profiles` list in `flake.nix`. Eac
 
 **Git** is configured declaratively in `nix/home-manager/common.nix`: user info, default branch, and aliases. The `name` and `email` values are passed in from `flake.nix`; `email` still comes from the `EMAIL` env var at build time, so the rebuild must inherit that env var (see [Per-machine identity](#per-machine-identity) above).
 
-**Corporate SSL/TLS:** If `~/.corporate-ca.pem` exists, `nix/home-manager/common.nix` automatically injects `~/.combined-ca-bundle.pem` into `NIX_SSL_CERT_FILE`, `SSL_CERT_FILE`, and `GIT_SSL_CAINFO`, and sets `NODE_EXTRA_CA_CERTS` to `~/.corporate-ca.pem`. See [Corporate SSL/TLS Setup](#corporate-ssltls-setup).
+**Corporate SSL/TLS:** Fish and zsh load the same certificate settings when both certificate files are present. See [Corporate SSL/TLS Setup](#corporate-ssltls-setup).
 
 ---
 
@@ -375,7 +383,7 @@ Also sets: relative line numbers, clipboard=unnamed, commentary, ideajoin, hlsea
 
 | Platform | How configs get deployed |
 |---|---|
-| macOS | `home-manager switch --flake .#home` (or `#work`) for user profile; `sudo darwin-rebuild switch --flake .#home` (or `#work`) for system-level (Homebrew, login shell) |
+| macOS | `home-manager switch --flake .#home --impure` (or `#work`) for user profile; `sudo darwin-rebuild switch --flake .#home --impure` (or `#work`) for system PATH and Homebrew |
 | WSL/Linux | `zsh/init.sh` symlinks `.gitconfig` and `nvim/` into place |
 | Windows | Symlink manually from the repo to `$PROFILE`, `$LOCALAPPDATA\nvim`, etc. |
 
@@ -414,4 +422,4 @@ curl -sS -o /dev/null -w "%{http_code}" https://api.github.com
 # 200
 ```
 
-`nix/home-manager/common.nix` automatically detects `~/.corporate-ca.pem` and injects `~/.combined-ca-bundle.pem` into `NIX_SSL_CERT_FILE`, `SSL_CERT_FILE`, and `GIT_SSL_CAINFO`. `NODE_EXTRA_CA_CERTS` is set to `~/.corporate-ca.pem` directly. Rebuild the bundle after any `darwin-rebuild switch` that updates the Nix CA store, or when your company rotates its proxy CA.
+When both files are readable, new Fish and zsh sessions set `NIX_SSL_CERT_FILE`, `SSL_CERT_FILE`, and `GIT_SSL_CAINFO` to `~/.combined-ca-bundle.pem`, and `NODE_EXTRA_CA_CERTS` to `~/.corporate-ca.pem`. Rebuild the bundle after any `darwin-rebuild switch` that updates the Nix CA store, or when your company rotates its proxy CA.

@@ -1,4 +1,6 @@
 {
+  config,
+  lib,
   pkgs,
   name,
   username,
@@ -12,6 +14,29 @@
     sessionVariables = {
       "EDITOR" = "nvim";
     };
+    sessionPath = [
+      "$HOME/.local/share/mise/shims"
+      "$HOME/.local/bin"
+    ];
+    sessionVariablesExtra = ''
+      # Fill in paths missing from sessions started without nix-darwin.
+      for shell_path in ${lib.escapeShellArg config.home.profileDirectory}/bin /opt/homebrew/bin /opt/homebrew/sbin; do
+        if [ -d "$shell_path" ]; then
+          case ":$PATH:" in
+            *":$shell_path:"*) ;;
+            *) export PATH="$PATH:$shell_path" ;;
+          esac
+        fi
+      done
+      unset shell_path
+
+      if [ -r "$HOME/.corporate-ca.pem" ] && [ -r "$HOME/.combined-ca-bundle.pem" ]; then
+        export NIX_SSL_CERT_FILE="$HOME/.combined-ca-bundle.pem"
+        export SSL_CERT_FILE="$HOME/.combined-ca-bundle.pem"
+        export NODE_EXTRA_CA_CERTS="$HOME/.corporate-ca.pem"
+        export GIT_SSL_CAINFO="$HOME/.combined-ca-bundle.pem"
+      fi
+    '';
     stateVersion = "23.11"; # Don't change this
     packages = with pkgs; [
       azure-cli # Azure CLI
@@ -50,6 +75,14 @@
     ];
   };
 
+  # Use macOS's /bin/zsh with Home Manager's session environment.
+  programs.zsh = {
+    enable = true;
+    package = null;
+    dotDir = "${config.xdg.configHome}/zsh";
+    enableCompletion = false;
+  };
+
   # friendly interactive shell
   programs.fish = {
     enable = true;
@@ -73,16 +106,6 @@
       function fp
         fdg ~/Projects 1
       end
-
-      if test -f $HOME/.corporate-ca.pem
-        set -gx NIX_SSL_CERT_FILE $HOME/.combined-ca-bundle.pem
-        set -gx SSL_CERT_FILE $HOME/.combined-ca-bundle.pem
-        set -gx NODE_EXTRA_CA_CERTS $HOME/.corporate-ca.pem
-        set -gx GIT_SSL_CAINFO $HOME/.combined-ca-bundle.pem
-      end
-
-      fish_add_path /opt/homebrew/bin
-      fish_add_path /opt/homebrew/sbin
     '';
     plugins = [
       {
@@ -93,7 +116,10 @@
   };
 
   # fuzzy finder
-  programs.fzf.enable = true;
+  programs.fzf = {
+    enable = true;
+    enableZshIntegration = false;
+  };
 
   # GitHub CLI
   programs.gh = {
@@ -133,7 +159,10 @@
   programs.home-manager.enable = true;
 
   # dependency manager
-  programs.mise.enable = true;
+  programs.mise = {
+    enable = true;
+    enableZshIntegration = false;
+  };
 
   # text editor
   programs.neovim = {
@@ -146,11 +175,15 @@
   # pretty prompt
   programs.starship = {
     enable = true;
+    enableZshIntegration = false;
     presets = [
       "nerd-font-symbols"
     ];
   };
 
   # better cd
-  programs.zoxide.enable = true;
+  programs.zoxide = {
+    enable = true;
+    enableZshIntegration = false;
+  };
 }
