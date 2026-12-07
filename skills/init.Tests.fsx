@@ -44,20 +44,19 @@ let tests =
           let gh, calls, output = fixture 0
           let options = parseArgs [||] |> Option.get
           install gh output.Add options skills
-          equal (skills.Length * 2) calls.Count
+          equal skills.Length calls.Count
 
           for args in calls do
               equal "--force" (List.last args)
 
-      "installs manifest skills for both agents with --force",
+      "installs manifest skills for universal user scope with --force",
       fun () ->
           let gh, calls, output = fixture 0
           install gh output.Add defaults skills
 
           let expected =
-              [ for skill in skills do
-                    for agent in [ "github-copilot"; "opencode" ] do
-                        [ "skill"; "install"; skill.Repository; skill.Name; "--agent"; agent; "--scope"; "user"; "--force" ] ]
+              [ for skill in skills ->
+                    [ "skill"; "install"; skill.Repository; skill.Name; "--agent"; "universal"; "--scope"; "user"; "--force" ] ]
 
           equal expected (Seq.toList calls)
           equal 0 output.Count
@@ -68,10 +67,11 @@ let tests =
           let options = parseArgs [| "--what-if" |] |> Option.get
           install gh output.Add options skills
           equal 0 calls.Count
-          equal (skills.Length * 2) output.Count
+          equal skills.Length output.Count
 
           for line in output do
               equal true (line.StartsWith "What if: gh skill install ")
+              equal true (line.Contains " --agent universal --scope user ")
               equal true (line.EndsWith " --force")
 
       "stops immediately and reports failed installs",
@@ -80,7 +80,7 @@ let tests =
           let first = List.head skills
 
           throwsContaining
-              $"Failed to install {first.Repository}/{first.Name} for github-copilot (user scope) (gh exited with 17)."
+              $"Failed to install {first.Repository}/{first.Name} for universal (user scope) (gh exited with 17)."
               (fun () -> install gh output.Add defaults skills)
 
           equal 1 calls.Count

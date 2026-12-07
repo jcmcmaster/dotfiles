@@ -143,12 +143,16 @@ separate module installation is needed.
 
 ```sh
 dotnet fsi ./skills/init.fsx -- --what-if # Preview without installing
-dotnet fsi ./skills/init.fsx             # Install for both agents, overwriting existing skills
+dotnet fsi ./skills/init.fsx             # Install to ~/.agents/skills, overwriting existing skills
 ```
 
-Installs the skills in `skills/skills.yml` for **GitHub Copilot** and **OpenCode**
-at user scope (available across projects). The installer and tests both read
-this file. Group skill names under each repository's `skills` list:
+Installs the skills in `skills/skills.yml` to `~/.agents/skills` (`--agent universal`
+at user scope), which **GitHub Copilot**, **OpenCode**, and **omp** all discover
+across projects. Agent-specific user directories (`~/.copilot/skills`,
+`~/.config/opencode/skills`) take precedence over `~/.agents/skills`, so remove
+older per-agent copies if migrating from an earlier install. The installer and
+tests both read `skills/skills.yml`. Group skill names under each repository's
+`skills` list:
 
 ```yaml
 - repository: jcmcmaster/dotfiles

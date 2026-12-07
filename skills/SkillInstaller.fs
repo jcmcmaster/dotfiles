@@ -67,19 +67,17 @@ let runGh (args: string list) =
 
 let install gh write options (skills: Skill list) =
     for skill in skills do
-        for agent in [ "github-copilot"; "opencode" ] do
-            let args =
-                [ "skill"; "install"; skill.Repository; skill.Name; "--agent"; agent; "--scope"; "user"; "--force" ]
+        let args =
+            [ "skill"; "install"; skill.Repository; skill.Name; "--agent"; "universal"; "--scope"; "user"; "--force" ]
 
-            if options.WhatIf then
-                write ("What if: gh " + String.concat " " args)
-            else
-                let code = gh args
+        if options.WhatIf then
+            write ("What if: gh " + String.concat " " args)
+        else
+            let code = gh args
 
-                if code <> 0 then
-                    failwithf
-                        "Failed to install %s/%s for %s (user scope) (gh exited with %d)."
-                        skill.Repository
-                        skill.Name
-                        agent
-                        code
+            if code <> 0 then
+                failwithf
+                    "Failed to install %s/%s for universal (user scope) (gh exited with %d)."
+                    skill.Repository
+                    skill.Name
+                    code
