@@ -83,6 +83,11 @@
 
       fish_add_path /opt/homebrew/bin
       fish_add_path /opt/homebrew/sbin
+
+      # Prefer the CLI that matches the Rex server after shell PATH setup.
+      if set -q REX_BIN_DIR
+        fish_add_path --path --prepend --move "$REX_BIN_DIR"
+      end
     '';
     plugins = [
       {
