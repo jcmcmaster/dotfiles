@@ -1,15 +1,15 @@
 rex.action{
-  name = "import_ghostty_settings",
-  title = "Import Ghostty Terminal Settings",
+  name = "apply_terminal_settings",
+  title = "Apply Vague Terminal Settings",
   run = function()
     local home = os.getenv("HOME")
     local config_dir = os.getenv("XDG_CONFIG_HOME")
     if not config_dir or config_dir == "" then
       config_dir = home .. "/.config"
     end
-    local ghostty_config = config_dir .. "/ghostty/config"
+    local theme_path = config_dir .. "/rex/themes/Vague"
     local fish = home .. "/.nix-profile/bin/fish"
-    local theme_file, err = io.open(ghostty_config, "r")
+    local theme_file, err = io.open(theme_path, "r")
     if not theme_file then
       error(err, 0)
     end
@@ -20,7 +20,7 @@ rex.action{
     end
 
     -- Rex stores these as app preferences; apply them from the command palette.
-    rex.client.queue("client.theme.import", { path = ghostty_config })
+    rex.client.queue("client.theme.import", { path = theme_path })
     rex.client.queue("client.setting.terminal.shell.command", {
       value = '"' .. fish .. '" -l',
     })
