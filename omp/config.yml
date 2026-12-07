@@ -1,0 +1,14 @@
+modelRoles:
+  default: github-copilot/gpt-6.2-sol:high
+symbolPreset: nerd
+composer:
+  shape: pi
+theme:
+  dark: dark-rose-pine
+setupVersion: 3
+task:
+  agentAdvisor: {}
+dev:
+  autoqaConsent: granted
+update:
+  auto: true

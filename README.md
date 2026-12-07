@@ -123,6 +123,7 @@ The bootstrap script handles everything: installs tools, sets ZSH as default, an
 dotfiles/
 ├── nix/          macOS system + user environment (nix-darwin, Home Manager)
 ├── nvim/         Neovim config — cross-platform, pure Lua
+├── omp/          Oh My Pi user config
 ├── pwsh/         PowerShell profile + Windows bootstrap script
 ├── skills/       Shared agent skills + F# installer
 ├── zsh/          ZSH config + WSL bootstrap script
@@ -131,6 +132,21 @@ dotfiles/
 ├── idea/         IdeaVim config for JetBrains IDEs
 └── archive/      Legacy configs, not maintained
 ```
+
+---
+
+## Oh My Pi (`omp/`)
+
+From the repository root, copy the config into omp's default user directory.
+`cp -i` asks before replacing an existing config. Restart omp to load it.
+
+```sh
+mkdir -p "$HOME/.omp/agent"
+cp -i omp/config.yml "$HOME/.omp/agent/config.yml"
+```
+
+The default is `github-copilot/gpt-6.2-sol` with `high` thinking and no per-subagent
+model overrides. Use `--model` or `--thinking` to change it for one run.
 
 ---
 
