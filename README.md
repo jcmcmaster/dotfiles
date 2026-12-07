@@ -341,6 +341,19 @@ Terminal emulator config for macOS. Lua-based.
 
 ---
 
+## Rex (`rex/`)
+
+With `~/.config/rex` linked to `rex/` (or `$XDG_CONFIG_HOME/rex` when set),
+reload the Lua config with `Ctrl+Shift+R`. In Rex's command palette (`Cmd+Shift+P`),
+run **Apply Vague Terminal Settings** once. It imports the bundled
+[Vague palette](rex/themes/Vague) as Rex's dark theme and sets Fish as the login
+shell for new local terminals, with JetBrainsMono Nerd Font at 12 pt and a steady
+block cursor. Rex saves these settings in the app's preferences.
+
+`Shift+Home/End/PgUp/PgDn` resizes panes by Rex's default step (5% of the split).
+
+---
+
 ## Windows Terminal (`wt/`)
 
 Settings file for Windows Terminal. Covers custom keybindings for pane splitting, tab navigation, focus movement, and pane swapping — mirrors the WezTerm pane model on Windows.
