@@ -354,6 +354,10 @@ run **Apply Vague Terminal Settings** once. It imports the bundled
 shell for new local terminals, with JetBrainsMono Nerd Font at 12 pt and a steady
 block cursor. Rex saves these settings in the app's preferences.
 
+Home Manager keeps the bundled `rex` CLI first on `PATH` in interactive Fish
+shells that Rex opens. After applying the Home Manager profile, open a new Rex
+terminal and run `command -s rex` to check which binary Fish will use.
+
 `Shift+Home/End/PgUp/PgDn` resizes panes by Rex's default step (5% of the split).
 
 ---
