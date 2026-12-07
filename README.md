@@ -126,6 +126,8 @@ dotfiles/
 ├── pwsh/         PowerShell profile + Windows bootstrap script
 ├── skills/       Shared agent skills + F# installer
 ├── zsh/          ZSH config + WSL bootstrap script
+├── ghostty/      Ghostty terminal emulator config
+├── herdr/        Herdr terminal multiplexer config
 ├── wezterm/      WezTerm terminal emulator config
 ├── wt/           Windows Terminal settings
 ├── idea/         IdeaVim config for JetBrains IDEs
@@ -325,6 +327,20 @@ Idempotent — safe to re-run. Use `--force` to reinstall Neovim, `--upgrade` to
 ### `init.ps1` — What it installs (winget)
 
 Docker, Neovim, Git, Node, Python 3.13, GitHub CLI, Oh My Posh, fzf, ripgrep, jq, Azure CLI, Azure Developer CLI, uv, zig, Gleam, Obsidian, Postman, Meld, PowerShell 7+, Chocolatey. Plus: `watchexec` (choco), `vectorcode` (uv). `copilot` is expected to be available on PATH.
+
+---
+
+## Herdr (`herdr/`)
+
+Use `herdr/config.toml` as `~/.config/herdr/config.toml`. New panes use `fish`
+from Herdr's `PATH` (the Nix profile on this setup).
+
+With `ghostty/config` loaded in Ghostty 1.3+, press `Ctrl+Shift+H` in the surface
+running Herdr to route the Ghostty shortcuts to Herdr. Press it again after
+detaching. The table covers pane focus and resize, previous/next tab, and config
+reload. Resize uses Herdr's own step size. Herdr can split right or down, so
+the left/up split shortcuts do nothing in this mode. For page scrolling, enter
+copy mode with `Ctrl+B` then `[` and use `Page Up` / `Page Down`.
 
 ---
 

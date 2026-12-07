@@ -1,0 +1,23 @@
+[terminal]
+default_shell = "fish"
+
+[keys]
+reload_config = ["prefix+shift+r", "ctrl+shift+r"]
+
+# Ghostty's herdr key table translates Home/End/Page keys to F13–F24
+# because Herdr's binding syntax does not accept those keys directly.
+focus_pane_left = ["prefix+h", "f13"]
+focus_pane_right = ["prefix+l", "f14"]
+focus_pane_up = ["prefix+k", "f15"]
+focus_pane_down = ["prefix+j", "f16"]
+
+resize_pane_left = "f17"
+resize_pane_right = "f18"
+resize_pane_up = "f19"
+resize_pane_down = "f20"
+
+previous_tab = ["prefix+p", "f21"]
+next_tab = ["prefix+n", "f22"]
+
+split_vertical = ["prefix+v", "f23"]
+split_horizontal = ["prefix+minus", "f24"]

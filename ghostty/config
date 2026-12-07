@@ -58,3 +58,32 @@ keybind = ctrl+shift+home=new_split:left
 keybind = ctrl+shift+end=new_split:right
 keybind = ctrl+shift+page_up=new_split:up
 keybind = ctrl+shift+page_down=new_split:down
+
+# Toggle this table in the surface running Herdr (Ghostty 1.3+).
+keybind = ctrl+shift+h=activate_key_table:herdr
+keybind = herdr/ctrl+shift+h=deactivate_key_table
+keybind = herdr/performable:ctrl+shift+r=csi:114;6u
+
+# Page keys scroll in Herdr's copy mode (Ctrl+B then [).
+keybind = herdr/page_up=csi:5~
+keybind = herdr/page_down=csi:6~
+
+# Send Kitty F13–F24 sequences, matching herdr/config.toml.
+keybind = herdr/ctrl+home=csi:57376;1u
+keybind = herdr/ctrl+end=csi:57377;1u
+keybind = herdr/ctrl+page_up=csi:57378;1u
+keybind = herdr/ctrl+page_down=csi:57379;1u
+
+keybind = herdr/shift+home=csi:57380;1u
+keybind = herdr/shift+end=csi:57381;1u
+keybind = herdr/shift+page_up=csi:57382;1u
+keybind = herdr/shift+page_down=csi:57383;1u
+
+keybind = herdr/alt+home=csi:57384;1u
+keybind = herdr/alt+end=csi:57385;1u
+
+# Herdr only creates splits to the right or down.
+keybind = herdr/ctrl+shift+home=ignore
+keybind = herdr/ctrl+shift+end=csi:57386;1u
+keybind = herdr/ctrl+shift+page_up=ignore
+keybind = herdr/ctrl+shift+page_down=csi:57387;1u
