@@ -40,16 +40,6 @@
                 ${bundle}/Bicep.LangServer.dll "$@"
             '';
         })
-      ] ++ nixpkgs.lib.optionals (builtins.pathExists /etc/nix/macos-keychain.crt) [
-        (_: previous: {
-          terraform = previous.terraform.override {
-            buildGo127Module = previous.buildGo127Module.override {
-              cacert = previous.cacert.override {
-                extraCertificateFiles = [ /etc/nix/macos-keychain.crt ];
-              };
-            };
-          };
-        })
       ];
     };
     mkHome = profile: home-manager.lib.homeManagerConfiguration {

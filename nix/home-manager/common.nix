@@ -35,7 +35,6 @@
       pyright # Python language server
       ripgrep # fast grep
       roslyn-ls # C# language server
-      terraform # Terraform CLI
       terraform-ls # Terraform language server
       taplo # TOML language server
       tmux # terminal multiplexer
