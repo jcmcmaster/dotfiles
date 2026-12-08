@@ -28,14 +28,12 @@
       "copilot-cli"
       "docker-desktop"
       "font-jetbrains-mono-nerd-font"
-      "ghostty"
       "google-chrome"
       "obsidian"
       "rectangle"
       "raycast"
       "spotify"
       "visual-studio-code"
-      "wezterm@nightly"
     ];
   };
 }
