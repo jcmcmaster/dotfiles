@@ -24,6 +24,7 @@
     - to-spec
     - to-tickets
     - wayfinder
+    - writing-for-agents
 - repository: backnotprop/pstack
   skills:
     - arena
