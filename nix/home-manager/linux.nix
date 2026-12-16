@@ -2,9 +2,15 @@
 let
   dotfilesPath = "${config.home.homeDirectory}/Projects/dotfiles";
   linkTo = path: config.lib.file.mkOutOfStoreSymlink "${dotfilesPath}/${path}";
+  ghostty = pkgs.ghostty;
 in
 {
   fonts.fontconfig.enable = true;
+
+  xdg.dataFile."applications/com.mitchellh.ghostty.desktop".text = builtins.replaceStrings
+    [ "DBusActivatable=true" ]
+    [ "DBusActivatable=false" ]
+    (builtins.readFile "${ghostty}/share/applications/com.mitchellh.ghostty.desktop");
 
   xdg.configFile = {
     "ghostty/config.ghostty".source = linkTo "ghostty/config";
