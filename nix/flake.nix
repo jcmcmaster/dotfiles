@@ -84,6 +84,7 @@
               home-manager = {
                 useGlobalPkgs = true;
                 useUserPackages = true;
+                backupFileExtension = "backup";
                 extraSpecialArgs = { inherit email fullName username; };
                 users.${username}.imports = [
                   ./home-manager/common.nix
