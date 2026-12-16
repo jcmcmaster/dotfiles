@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   fullName,
   username,
@@ -79,6 +80,11 @@
         set -gx NODE_EXTRA_CA_CERTS $HOME/.corporate-ca.pem
         set -gx GIT_SSL_CAINFO $HOME/.combined-ca-bundle.pem
       end
+
+      ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+        fish_add_path /opt/homebrew/bin
+        fish_add_path /opt/homebrew/sbin
+      ''}
       # Prefer the CLI that matches the Rex server after shell PATH setup.
       if set -q REX_BIN_DIR
         fish_add_path --path --prepend --move "$REX_BIN_DIR"

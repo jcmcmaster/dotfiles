@@ -21,6 +21,12 @@
         "home"
         "work"
       ];
+      darwinUsername =
+        let
+          sudoUser = builtins.getEnv "SUDO_USER";
+          user = builtins.getEnv "USER";
+        in
+        if sudoUser != "" then sudoUser else user;
       username = "jcmcmaster";
       fullName = "Jim McMaster";
       email =
@@ -53,10 +59,12 @@
         profile:
         home-manager.lib.homeManagerConfiguration {
           pkgs = mkPkgs darwinSystem;
-          extraSpecialArgs = { inherit email fullName username; };
+          extraSpecialArgs = {
+            inherit email fullName;
+            username = darwinUsername;
+          };
           modules = [
             ./home-manager/common.nix
-            ./home-manager/darwin.nix
             ./home-manager/${profile}.nix
           ];
         };
@@ -65,7 +73,7 @@
         nix-darwin.lib.darwinSystem {
           system = darwinSystem;
           pkgs = mkPkgs darwinSystem;
-          specialArgs = { inherit username; };
+          specialArgs.username = darwinUsername;
           modules = [
             ./nix-darwin/common.nix
             ./nix-darwin/${profile}.nix
