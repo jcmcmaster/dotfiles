@@ -27,10 +27,13 @@ The following work the same on all three platforms:
 ### NixOS — Nix flake + integrated Home Manager
 
 ```bash
-git clone https://github.com/jcmcmaster/dotfiles ~/projects/dotfiles
-cd ~/projects/dotfiles/nix
+git clone https://github.com/jcmcmaster/dotfiles ~/Projects/dotfiles
+cd ~/Projects/dotfiles/nix
 sudo nixos-rebuild switch --flake .#nixos --impure
 ```
+
+> This `nixos` output is host-specific: `hosts/nixos/hardware-configuration.nix` contains this machine's filesystem UUIDs. On another machine, replace it with `nixos-generate-config` output and review the bootloader, hostname, and filesystems before switching.
+
 
 `nixosConfigurations.nixos` manages the boot/system configuration and activates Home Manager for the main user. `--impure` permits the optional work email override from `$EMAIL`; the NixOS username and hardware remain declarative.
 
@@ -117,9 +120,9 @@ git clone https://github.com/jcmcmaster/dotfiles $HOME\Projects\dotfiles
 ### WSL / Ubuntu — ZSH
 
 ```bash
-git clone https://github.com/jcmcmaster/dotfiles ~/projects/dotfiles
-chmod +x ~/projects/dotfiles/zsh/init.sh
-~/projects/dotfiles/zsh/init.sh
+git clone https://github.com/jcmcmaster/dotfiles ~/Projects/dotfiles
+chmod +x ~/Projects/dotfiles/zsh/init.sh
+~/Projects/dotfiles/zsh/init.sh
 exec zsh
 ```
 

@@ -19,7 +19,6 @@ find_dir_and_go() {
 alias fd="find_dir_and_go"
 
 fp() {
-  find_dir_and_go "${HOME}/projects" 0
 }
 
 fdx() {
@@ -27,7 +26,7 @@ fdx() {
 }
 
 fdev() {
-  local search_path="${1:-${HOME}/projects}"
+  local search_path="${1:-${HOME}/Projects}"
   local depth="${2:-0}"
   local session_name="${3:-}"
 
