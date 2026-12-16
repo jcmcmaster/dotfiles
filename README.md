@@ -1,8 +1,8 @@
 # dotfiles
 
-Cross-platform dotfiles. Configurations for macOS (Nix), Windows (PowerShell), and WSL/Linux (ZSH), with a shared Neovim config.
+Cross-platform dotfiles. Configurations for NixOS, macOS, Windows (PowerShell), and WSL/Linux (ZSH), with a shared Neovim config.
 
-Active development is on the macOS Nix config. Everything is organized by the program it configures.
+Active development is on the Nix flake in `nix/`, which manages both NixOS and macOS systems plus shared Home Manager configuration.
 
 ---
 
@@ -24,6 +24,16 @@ The following work the same on all three platforms:
 ---
 
 ## Quick Start
+### NixOS — Nix flake + integrated Home Manager
+
+```bash
+git clone https://github.com/jcmcmaster/dotfiles ~/projects/dotfiles
+cd ~/projects/dotfiles/nix
+sudo nixos-rebuild switch --flake .#nixos --impure
+```
+
+`nixosConfigurations.nixos` manages the boot/system configuration and activates Home Manager for the main user. `--impure` permits the optional work email override from `$EMAIL`; the NixOS username and hardware remain declarative.
+
 
 ### macOS — Home Manager (standalone) + optional nix-darwin
 
@@ -66,7 +76,7 @@ nix flake lock --update-input nix-darwin
 sudo darwin-rebuild switch --flake .#home --impure   # or .#work
 ```
 
-`--impure` is required: the flake resolves the username from `$SUDO_USER` when run with `sudo`, otherwise it falls back to `$USER`. That avoids hardcoding a username while keeping Home Manager and nix-darwin aligned.
+`--impure` is currently required only for the optional `$EMAIL` work-profile override. The username is declared in the flake rather than inferred from the invoking shell, so `sudo` cannot select a different user.
 
 #### Per-machine identity
 
@@ -85,7 +95,7 @@ EMAIL="you@work.com" home-manager switch --flake .#work --impure
 
 If `EMAIL` is unset, the flake falls back to the personal email. `name` stays a constant in `flake.nix`.
 
-> **Apple Silicon only.** The flake hardcodes `system = "aarch64-darwin"`. It will not evaluate on Intel Macs without modification.
+> **Apple Silicon only for macOS.** The macOS outputs hardcode `aarch64-darwin`. NixOS uses the separate `x86_64-linux` output.
 
 > **Corporate proxy?** See [Corporate SSL/TLS Setup](#corporate-ssltls-setup) before running any Nix commands.
 
@@ -121,7 +131,7 @@ The bootstrap script handles everything: installs tools, sets ZSH as default, an
 
 ```
 dotfiles/
-├── nix/          macOS system + user environment (nix-darwin, Home Manager)
+├── nix/          NixOS and macOS system + Home Manager configuration
 ├── nvim/         Neovim config — cross-platform, pure Lua
 ├── omp/          Oh My Pi user config
 ├── pwsh/         PowerShell profile + Windows bootstrap script
@@ -246,33 +256,42 @@ Lock file: `nvim-pack-lock.json` pins exact plugin commits for reproducible inst
 
 ---
 
-## macOS — Nix (`nix/`)
+## Nix (`nix/`)
 
-Declarative macOS setup with two independent paths:
+One flake exports three related configuration types:
 
-- **Home Manager (standalone)** — manages the user profile: packages, shell, prompt, git, programs. Run with `home-manager switch` (no sudo).
-- **nix-darwin** — manages system-level concerns only: Fish login shell, Homebrew casks, Determinate Nix compat. It also runs Homebrew auto-update and upgrades during activation. Run with `sudo darwin-rebuild switch --flake .#home` or `.#work` when needed.
+- **NixOS** — system configuration from `hosts/nixos/`, with Home Manager activated as a NixOS module. Rebuild with `sudo nixos-rebuild switch --flake nix/#nixos --impure`.
+- **nix-darwin** — macOS system concerns: Fish login shell, Homebrew casks, and Determinate Nix compatibility.
+- **Home Manager standalone** — macOS user profiles, still rebuilt independently with `home-manager switch` and no sudo.
 
-The flake exports both `homeConfigurations` and `darwinConfigurations`. They are independent — Home Manager is **not** wired through nix-darwin.
-
-```
+```text
 nix/
-├── flake.nix         Inputs (nixpkgs-unstable, nix-darwin, home-manager) + dual outputs
-├── flake.lock        Pinned input revisions
-├── nix.conf          Enable flakes + nix-command
-├── home-manager/
-│   ├── common.nix    Shared user identity, packages, shell, prompt, git, and programs
-│   ├── home.nix      Home-only user packages (`ffmpeg`)
-│   └── work.nix      Work-only user overrides (currently empty placeholder)
-└── nix-darwin/
-    ├── common.nix    Shared system settings: user, Fish login shell, Homebrew, shared casks, Determinate Nix compat
-    ├── home.nix      Home-only Homebrew packages and casks (e.g. `exercism`, `karabiner-elements`, `steam`)
-    └── work.nix      Work-only system overrides (currently empty placeholder)
+├── flake.nix                 Inputs, shared identity, and all outputs
+├── flake.lock
+├── hosts/nixos/              Machine-specific NixOS files
+├── nixos/                    Shared NixOS system and desktop modules
+├── home-manager/             Shared user config plus Darwin/Linux adapters
+└── nix-darwin/               macOS system and profile overrides
 ```
 
-The flake exports `homeConfigurations."work"` / `"home"` and `darwinConfigurations."work"` / `"home"` — use `--flake .#work` or `--flake .#home` with either `home-manager` or `darwin-rebuild` accordingly.
+Home Manager owns cross-platform user packages and programs: Git, Fish, Neovim, development language servers, and CLI tools. Small platform adapters handle Linux-only packages and macOS Homebrew paths. NixOS owns hardware, boot, users, networking, GNOME, PipeWire, and printing; nix-darwin owns the corresponding macOS system concerns.
 
-Both output sets are generated from the same `profiles` list in `flake.nix`. Each configuration loads `common.nix` and the matching `home.nix` or `work.nix` from its own directory.
+The NixOS and macOS configurations use the same Home Manager `common.nix`, `home.nix`, and `work.nix` profile modules. NixOS currently selects the `home` profile. Standalone macOS Home Manager and nix-darwin continue to expose both profiles.
+### Homebrew desktop applications
+
+Portable CLI tools and fonts belong in Home Manager. On macOS, proprietary or system-integrated `.app` bundles remain in the declarative nix-darwin Homebrew lists unless they have a working Nixpkgs package. On NixOS, use native packages or NixOS modules where they exist:
+
+| macOS application | NixOS counterpart |
+|---|---|
+| Exercism, Copilot CLI | `exercism`, `github-copilot-cli` |
+| JetBrains Mono Nerd Font | `nerd-fonts.jetbrains-mono` |
+| Chrome, Obsidian, Discord, MuseScore, Signal, Slack, Spotify, VS Code | Corresponding `nixpkgs` package |
+| Docker Desktop | `virtualisation.docker` (native daemon and CLI) |
+| Steam | `programs.steam.enable` |
+| Rectangle, Raycast | GNOME tiling, keyboard shortcuts, and extensions |
+| Karabiner Elements | GNOME settings, `keyd`, or input-remapper |
+| UTM | libvirt/QEMU, `virt-manager`, or GNOME Boxes |
+| CapCut, Keeper | No corresponding desktop package in the pinned `nixpkgs`; choose a web/Flatpak application explicitly rather than hiding an imperative install in the NixOS module |
 
 **Shell:** Fish with vi key bindings, zoxide (`cd → z`), fzf integration.
 

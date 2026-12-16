@@ -2,11 +2,11 @@
 
 ## Repository Overview
 
-Cross-platform dotfiles for macOS, Windows, and WSL/Linux. Configs are organized by the program they configure. Active development is on the macOS Nix config (`nix/`).
+Cross-platform dotfiles for NixOS, macOS, Windows, and WSL/Linux. Configs are organized by the program they configure. Active development is on the Nix flake (`nix/`).
 
 | Directory | Platform | What it configures |
 |---|---|---|
-| `nix/` | macOS | Home Manager (standalone) for user profile; optional nix-darwin for system-level (Homebrew, Fish login shell) |
+| `nix/` | NixOS, macOS | NixOS system config, standalone/shared Home Manager, and nix-darwin for macOS system concerns |
 | `nvim/` | All | Neovim — shared across all platforms |
 | `pwsh/` | Windows | PowerShell profile + winget bootstrap script |
 | `zsh/` | WSL/Linux | ZSH config + full bootstrap script |
@@ -19,9 +19,10 @@ Cross-platform dotfiles for macOS, Windows, and WSL/Linux. Configs are organized
 
 | Platform | Method |
 |---|---|
-| macOS | `home-manager switch --flake nix/#home --impure` (or `#work`) for user profile (no sudo); `sudo darwin-rebuild switch --flake nix/#home --impure` (or `#work`) for system-level (only when needed) |
+| NixOS | `sudo nixos-rebuild switch --flake nix/#nixos --impure` (Home Manager is integrated) |
+| macOS | `home-manager switch --flake nix/#home --impure` (or `#work`) for user profile; `sudo darwin-rebuild switch --flake nix/#home --impure` (or `#work`) for system-level concerns |
 | WSL/Linux | `zsh/init.sh` — installs tools and symlinks `.gitconfig` + `nvim/` into place |
-| Windows | Symlink manually: `$PROFILE`, `$LOCALAPPDATA\nvim`, WT settings, `.ideavimrc` |
+| Windows | Symlink manually: `$PROFILE`, `$LOCALAPPDATA/nvim`, WT settings, `.ideavimrc` |
 
 ## Cross-platform consistency
 
