@@ -7,10 +7,11 @@ in
 {
   fonts.fontconfig.enable = true;
 
-  xdg.dataFile."applications/com.mitchellh.ghostty.desktop".text = builtins.replaceStrings
-    [ "DBusActivatable=true" ]
-    [ "DBusActivatable=false" ]
-    (builtins.readFile "${ghostty}/share/applications/com.mitchellh.ghostty.desktop");
+  xdg.dataFile."applications/com.mitchellh.ghostty.desktop".source =
+    pkgs.runCommand "com.mitchellh.ghostty.desktop" { } ''
+      substitute ${ghostty}/share/applications/com.mitchellh.ghostty.desktop "$out" \
+        --replace-fail 'DBusActivatable=true' 'DBusActivatable=false'
+    '';
 
   xdg.configFile = {
     "ghostty/config.ghostty".source = linkTo "ghostty/config";

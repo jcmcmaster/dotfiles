@@ -280,6 +280,9 @@ nix/
 Home Manager links the repository's Neovim configuration to `~/.config/nvim`,
 Ghostty configuration to `~/.config/ghostty/config.ghostty`, and OMP
 configuration to `~/.omp/agent/config.yml` on NixOS.
+Ghostty finds Fish on `PATH`. Home Manager also generates a user-local
+desktop entry at build time that runs Ghostty directly instead of using D-Bus
+activation.
 
 Home Manager owns cross-platform user packages and programs: Git, Fish, Neovim, development language servers, and CLI tools. Small platform adapters handle Linux-only packages and macOS Homebrew paths. NixOS owns hardware, boot, users, networking, GNOME, PipeWire, and printing; nix-darwin owns the corresponding macOS system concerns.
 
