@@ -288,7 +288,7 @@ Portable CLI tools and fonts belong in Home Manager. On macOS, proprietary or sy
 |---|---|
 | Exercism, Copilot CLI | `exercism`, `github-copilot-cli` |
 | JetBrains Mono Nerd Font | `nerd-fonts.jetbrains-mono` |
-| Chrome, Obsidian, Discord, MuseScore, Signal, Slack, Spotify, VS Code | Corresponding `nixpkgs` package |
+| Ghostty, Chrome, Obsidian, Discord, MuseScore, Signal, Slack, Spotify, VS Code | Corresponding `nixpkgs` package |
 | Docker Desktop | `virtualisation.docker` (native daemon and CLI) |
 | Steam | `programs.steam.enable` |
 | Rectangle, Raycast | GNOME tiling, keyboard shortcuts, and extensions |
