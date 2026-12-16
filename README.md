@@ -385,11 +385,6 @@ Terminal emulator config for macOS. Lua-based.
 
 ## Rex (`rex/`)
 
-On NixOS, Home Manager imports Rex's official module to install the `rex` CLI,
-install `xterm-rex` and the SSH fallback, and run the personal Rex server as a
-user service. This setup is NixOS-only; the macOS Rex app and its bundled CLI
-remain unchanged.
-
 With `~/.config/rex` linked to `rex/` (or `$XDG_CONFIG_HOME/rex` when set),
 reload the Lua config with `Ctrl+Shift+R`. In Rex's command palette (`Cmd+Shift+P`),
 run **Apply Vague Terminal Settings** once. It imports the bundled
