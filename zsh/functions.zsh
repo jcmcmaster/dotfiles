@@ -19,6 +19,7 @@ find_dir_and_go() {
 alias fd="find_dir_and_go"
 
 fp() {
+  find_dir_and_go "${HOME}/Projects" 0
 }
 
 fdx() {
