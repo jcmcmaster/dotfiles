@@ -5,6 +5,8 @@
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+    rex.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -12,6 +14,7 @@
       nix-darwin,
       nixpkgs,
       home-manager,
+      rex,
       ...
     }:
     let
@@ -95,6 +98,7 @@
                 backupFileExtension = "backup";
                 extraSpecialArgs = { inherit email fullName username; };
                 users.${username}.imports = [
+                  rex.homeManagerModules.default
                   ./home-manager/common.nix
                   ./home-manager/linux.nix
                   ./home-manager/${profile}.nix
