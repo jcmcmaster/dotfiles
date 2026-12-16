@@ -1,6 +1,7 @@
 {
+  lib,
   pkgs,
-  name,
+  fullName,
   username,
   email,
   ...
@@ -8,7 +9,8 @@
 {
   home = {
     username = username;
-    homeDirectory = "/Users/${username}";
+    homeDirectory =
+      if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${username}" else "/home/${username}";
     sessionVariables = {
       "EDITOR" = "nvim";
     };
@@ -79,9 +81,10 @@
         set -gx GIT_SSL_CAINFO $HOME/.combined-ca-bundle.pem
       end
 
-      fish_add_path /opt/homebrew/bin
-      fish_add_path /opt/homebrew/sbin
-
+      ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+        fish_add_path /opt/homebrew/bin
+        fish_add_path /opt/homebrew/sbin
+      ''}
       # Prefer the CLI that matches the Rex server after shell PATH setup.
       if set -q REX_BIN_DIR
         fish_add_path --path --prepend --move "$REX_BIN_DIR"
@@ -108,7 +111,7 @@
   programs.git = {
     enable = true;
     settings = {
-      user.name = name;
+      user.name = fullName;
       user.email = email;
       init.defaultBranch = "main";
       alias = {
