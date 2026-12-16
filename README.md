@@ -79,11 +79,11 @@ nix flake lock --update-input nix-darwin
 sudo darwin-rebuild switch --flake .#home --impure   # or .#work
 ```
 
-`--impure` is currently required only for the optional `$EMAIL` work-profile override. The username is declared in the flake rather than inferred from the invoking shell, so `sudo` cannot select a different user.
+`--impure` is required for the macOS outputs because they resolve the username from `$SUDO_USER` or `$USER`, as well as reading the optional `$EMAIL` override. NixOS uses a declarative username; it only needs impure evaluation for the optional `$EMAIL` override.
 
 #### Per-machine identity
 
-`flake.nix` resolves shared identity inputs and passes them into the shared Home Manager module. Right now that means a constant `name` plus an `email` value from the `EMAIL` environment variable. Set `EMAIL` in a local, untracked file so the work email is never committed to the repo:
+`flake.nix` resolves shared identity inputs and passes them into the shared Home Manager module. The macOS username comes from `$SUDO_USER` or `$USER`; the NixOS username and Git name are constants. Email comes from the `EMAIL` environment variable on both platforms. Set `EMAIL` in a local, untracked file so the work email is never committed to the repo:
 
 ```fish
 # ~/.config/fish/conf.d/local.fish  (not tracked by git — create per machine)
@@ -96,7 +96,7 @@ This only applies when the rebuild inherits that environment — for example, wh
 EMAIL="you@work.com" home-manager switch --flake .#work --impure
 ```
 
-If `EMAIL` is unset, the flake falls back to the personal email. `name` stays a constant in `flake.nix`.
+If `EMAIL` is unset, the flake falls back to the personal email. The macOS username remains environment-derived, while the NixOS username and Git name remain constants in `flake.nix`.
 
 > **Apple Silicon only for macOS.** The macOS outputs hardcode `aarch64-darwin`. NixOS uses the separate `x86_64-linux` output.
 
