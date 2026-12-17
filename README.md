@@ -192,10 +192,10 @@ tests both read `skills/skills.yml`. Group skill names under each repository's
 
 Use bare names such as `handoff`; `gh` resolves them within the repository, so a
 `skills/` prefix is not needed.
-`github-pr-follow-through` and `handoff` come from this repo; `grilling`, `pr`,
-`grill-with-docs`, `domain-modeling`, `to-spec`, and `to-tickets` come directly from
-[Matt Pocock's skills repository](https://github.com/mattpocock/skills).
-Dex Horthy's `show-me` comes from [HumanLayer's skills repository](https://github.com/humanlayer/skills/tree/main/plugins/show-me/skills/show-me).
+`github-pr-follow-through` and `handoff` are maintained in this repository.
+`skills/skills.yml` is the source of truth for every installed skill and its
+upstream repository, so update that manifest rather than duplicating a roster
+here when adding, removing, or moving skills.
 Existing skills are overwritten without prompting: every install passes `--force`
 to `gh`. Make changes in the source repositories rather than the agents' installed
 copies. The script stops on the first failed install. It does not remove skills

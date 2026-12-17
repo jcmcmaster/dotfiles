@@ -1,12 +1,5 @@
-Generally:
-- Be concise; shortest correct answer wins.
+# Skill workspace
 
-Worktrees:
-- Any work that modifies files must be conducted in a worktree. Consider the main checkout read-only.
-- Worktrees belong in a folder ${repo-name}-wt/${worktree-topic}/ whose parent is sibling to the main checkout.
-
-Coding standards:
-- Idiomatic use of tech stack
-- Consistency with existing conventions
-- Simplicity, maintainability, and readability
-- Security proportional to risk
+- Conduct file-modifying work in a Git worktree; treat the main checkout as read-only.
+- Place worktrees in `${repo-name}-wt/${worktree-topic}/`, a sibling of the main checkout.
+- Keep each worktree and pull request focused on one coherent skill change.
