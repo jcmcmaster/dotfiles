@@ -2,13 +2,12 @@
 
 ## Repository
 
-Cross-platform dotfiles for NixOS, macOS, Windows, and WSL/Linux. Active development is in `nix/`; `archive/` is retained only as legacy reference.
+Cross-platform dotfiles for NixOS, macOS, Windows, and WSL/Linux. Treat all configuration areas outside `archive/` as active; `archive/` is legacy reference.
 
 Use `README.md` for the current layout, deployment commands, and bootstrap details. Treat the repository's config and scripts as the source of truth when prose and implementation differ.
 
-## Decisions and consistency
+## Consistency
 
-- Ask before structural decisions: adding tools, changing workflows, or reorganizing files. Small corrections and explicitly requested work can proceed directly.
 - When a shared behavior changes, inspect every active platform implementation named in `README.md` and update or intentionally exclude each one. Preserve vi-style navigation, fzf-based directory helpers, Git aliases, Neovim, and Copilot behavior across platforms.
 
 ## Delivery
