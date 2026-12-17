@@ -37,6 +37,7 @@ sudo nixos-rebuild switch --flake .#nixos --impure
 
 `nixosConfigurations.nixos` manages the boot/system configuration and activates Home Manager for the main user. `--impure` permits the optional work email override from `$EMAIL`; the NixOS username and hardware remain declarative.
 
+The `nixos` host is configured to remain awake: logind ignores idle, lid, suspend-key, and hibernate-key actions, while systemd refuses suspend, hibernate, hybrid sleep, and suspend-then-hibernate. To restore normal sleep behavior, remove the corresponding `services.logind.settings` and `systemd.sleep.settings` values from `nix/hosts/nixos/default.nix`.
 
 ### macOS — Home Manager (standalone) + optional nix-darwin
 
