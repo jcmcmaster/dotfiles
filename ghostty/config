@@ -1,4 +1,4 @@
-command = shell:"$HOME/.nix-profile/bin/fish" -l
+command = shell:fish -l
 shell-integration = fish
 shell-integration-features = no-cursor
 

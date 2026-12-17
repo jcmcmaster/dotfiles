@@ -150,8 +150,8 @@ dotfiles/
 
 ## Oh My Pi (`omp/`)
 
-From the repository root, copy the config into omp's default user directory.
-`cp -i` asks before replacing an existing config. Restart omp to load it.
+On NixOS, Home Manager links `omp/config.yml` into
+`~/.omp/agent/config.yml`. On other platforms, copy it from the repository root:
 
 ```sh
 mkdir -p "$HOME/.omp/agent"
@@ -277,9 +277,17 @@ nix/
 └── nix-darwin/               macOS system and profile overrides
 ```
 
+Home Manager links the repository's Neovim configuration to `~/.config/nvim`,
+Ghostty configuration to `~/.config/ghostty/config.ghostty`, and OMP
+configuration to `~/.omp/agent/config.yml` on NixOS.
+Ghostty finds Fish on `PATH`. Home Manager also generates a user-local
+desktop entry at build time that runs Ghostty directly instead of using D-Bus
+activation.
+
 Home Manager owns cross-platform user packages and programs: Git, Fish, Neovim, development language servers, and CLI tools. Small platform adapters handle Linux-only packages and macOS Homebrew paths. NixOS owns hardware, boot, users, networking, GNOME, PipeWire, and printing; nix-darwin owns the corresponding macOS system concerns.
 
 The NixOS and macOS configurations use the same Home Manager `common.nix`, `home.nix`, and `work.nix` profile modules. NixOS currently selects the `home` profile. Standalone macOS Home Manager and nix-darwin continue to expose both profiles.
+
 ### Homebrew desktop applications
 
 Portable CLI tools and fonts belong in Home Manager. On macOS, proprietary or system-integrated `.app` bundles remain in the declarative nix-darwin Homebrew lists unless they have a working Nixpkgs package. On NixOS, use native packages or NixOS modules where they exist:
