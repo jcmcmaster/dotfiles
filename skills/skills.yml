@@ -5,7 +5,6 @@
 - repository: jcmcmaster/dotfiles
   skills:
     - github-pr-follow-through
-    - handoff
 - repository: mattpocock/skills
   skills:
     - code-review
@@ -13,6 +12,7 @@
     - domain-modeling
     - grill-with-docs
     - grilling
+    - handoff
     - implement
     - implement-spec
     - improve-codebase-architecture
