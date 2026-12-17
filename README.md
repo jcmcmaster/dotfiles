@@ -2,7 +2,7 @@
 
 Cross-platform dotfiles. Configurations for NixOS, macOS, Windows (PowerShell), and WSL/Linux (ZSH), with a shared Neovim config.
 
-Active development is on the Nix flake in `nix/`, which manages both NixOS and macOS systems plus shared Home Manager configuration.
+The `nix/` flake manages NixOS and macOS systems plus shared Home Manager configuration; the other active platform configs live beside it.
 
 ---
 
