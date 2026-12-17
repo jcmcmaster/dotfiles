@@ -196,6 +196,23 @@ else
   ln -s "${GITCONFIG_TARGET}" "${HOME}/.gitconfig"
 fi
 
+# ── Agent instructions symlink ──────────────────────────────────────
+AGENTS_TARGET="${DOTFILES_DIR}/skills/AGENTS.md"
+AGENTS_LINK="${HOME}/.agents/AGENTS.md"
+mkdir -p "${HOME}/.agents"
+if [[ -L "${AGENTS_LINK}" && "$(readlink "${AGENTS_LINK}")" == "${AGENTS_TARGET}" ]]; then
+  echo "Agent instructions symlink already correct."
+else
+  echo "Symlinking agent instructions..."
+  if [[ -L "${AGENTS_LINK}" ]]; then
+    rm "${AGENTS_LINK}"
+  elif [[ -e "${AGENTS_LINK}" ]]; then
+    echo "  Backing up existing ~/.agents/AGENTS.md to ~/.agents/AGENTS.md.bak"
+    mv "${AGENTS_LINK}" "${AGENTS_LINK}.bak"
+  fi
+  ln -s "${AGENTS_TARGET}" "${AGENTS_LINK}"
+fi
+
 # ── Neovim config symlink ─────────────────────────────────────────
 echo "Symlinking Neovim config..."
 mkdir -p "${HOME}/.config"
@@ -221,6 +238,7 @@ echo ""
 echo "What was set up:"
 echo "  ~/.zshenv          → points ZDOTDIR to ${ZSH_DIR}"
 echo "  ~/.gitconfig       → symlinked to ${ZSH_DIR}/.gitconfig"
+echo "  ~/.agents/AGENTS.md → symlinked to ${DOTFILES_DIR}/skills/AGENTS.md"
 echo "  ~/.config/nvim     → symlinked to ${DOTFILES_DIR}/nvim"
 echo "  oh-my-zsh          → ${HOME}/.oh-my-zsh"
 echo "  oh-my-posh         → $(command -v oh-my-posh 2>/dev/null || echo 'not found')"

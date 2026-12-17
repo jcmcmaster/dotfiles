@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   fullName,
@@ -6,8 +7,13 @@
   email,
   ...
 }:
+let
+  dotfilesPath = "${config.home.homeDirectory}/Projects/dotfiles";
+  linkTo = path: config.lib.file.mkOutOfStoreSymlink "${dotfilesPath}/${path}";
+in
 {
   home = {
+    file.".agents/AGENTS.md".source = linkTo "skills/AGENTS.md";
     username = username;
     homeDirectory =
       if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${username}" else "/home/${username}";
