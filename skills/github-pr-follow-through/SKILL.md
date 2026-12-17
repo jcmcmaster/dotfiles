@@ -7,7 +7,7 @@ description: Use automatically when opening a GitHub PR, pushing a PR branch, or
 
 Requires authenticated `gh` and .NET SDK 8+. Resolve paths relative to this skill.
 
-1. Resolve `OWNER/REPO` and the pull request with `gh pr view`. Confirm the PR is open and the checkout is its head branch. Preserve unrelated work. Leave the PR unmerged and do not rebase or force-push.
+1. Resolve `OWNER/REPO` and the pull request with `gh pr view`. Confirm the PR is open and the checkout is its head repository and branch. Preserve unrelated work. Leave the PR unmerged and do not rebase or force-push.
 2. Record the current head SHA, then wait concurrently:
    - `gh pr checks PR --repo OWNER/REPO --watch --interval 5` for all checks, without `--required` or `--fail-fast`;
    - `dotnet fsi scripts/pr.fsx -- wait OWNER/REPO PR` to discover matching `copilot-pull-request-reviewer` runs for 30 seconds, including older matches, then await them all. No match means no Copilot review in this round.
