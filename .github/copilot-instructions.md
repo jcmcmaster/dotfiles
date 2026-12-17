@@ -1,37 +1,21 @@
 # Copilot Instructions
 
-## Repository Overview
+## Repository
 
-Cross-platform dotfiles for NixOS, macOS, Windows, and WSL/Linux. Configs are organized by the program they configure. Active development is on the Nix flake (`nix/`).
+Cross-platform dotfiles for NixOS, macOS, Windows, and WSL/Linux. Active development is in `nix/`; `archive/` is retained only as legacy reference.
 
-| Directory | Platform | What it configures |
-|---|---|---|
-| `nix/` | NixOS, macOS | NixOS system config, standalone/shared Home Manager, and nix-darwin for macOS system concerns |
-| `nvim/` | All | Neovim — shared across all platforms |
-| `pwsh/` | Windows | PowerShell profile + winget bootstrap script |
-| `zsh/` | WSL/Linux | ZSH config + full bootstrap script |
-| `wezterm/` | macOS | WezTerm terminal emulator |
-| `wt/` | Windows | Windows Terminal settings |
-| `idea/` | Windows | IdeaVim config for JetBrains IDEs |
-| `archive/` | — | Legacy configs, not maintained |
+Use `README.md` for the current layout, deployment commands, and bootstrap details. Treat the repository's config and scripts as the source of truth when prose and implementation differ.
 
-## Deployment
+## Decisions and consistency
 
-| Platform | Method |
-|---|---|
-| NixOS | `sudo nixos-rebuild switch --flake nix/#nixos --impure` (Home Manager is integrated) |
-| macOS | `home-manager switch --flake nix/#home --impure` (or `#work`) for user profile; `sudo darwin-rebuild switch --flake nix/#home --impure` (or `#work`) for system-level concerns |
-| WSL/Linux | `zsh/init.sh` — installs tools and symlinks `.gitconfig` + `nvim/` into place |
-| Windows | Symlink manually: `$PROFILE`, `$LOCALAPPDATA/nvim`, WT settings, `.ideavimrc` |
+- Ask before structural decisions: adding tools, changing workflows, or reorganizing files. Small corrections and explicitly requested work can proceed directly.
+- When a shared behavior changes, inspect every active platform implementation named in `README.md` and update or intentionally exclude each one. Preserve vi-style navigation, fzf-based directory helpers, Git aliases, Neovim, and Copilot behavior across platforms.
 
-## Cross-platform consistency
+## Delivery
 
-The same patterns are implemented on every platform: vi keybindings, fzf-based directory navigation (`fd`/`fp`/`fdx`/`fdev`), the same git aliases, Neovim as the editor, and Copilot (`copilot`). Changes that affect these shared patterns should be considered for all platforms.
+- Work on a focused feature branch; never commit or push to `master`.
+- Every change goes through a pull request. The user merges it.
+- When opening a PR, pushing a PR branch, or addressing checks or review feedback, invoke the `github-pr-follow-through` skill.
+- Report validation for the changed path; do not treat compilation or static checks alone as behavioral proof.
 
-## User involvement
-
-The user must approve all non-trivial decisions. **Propose before implementing** anything structural — new tools, config reorganisation, workflow changes. Ask; don't assume.
-
-## Git workflow
-
-Always go through a PR. Never commit or push directly to `master`; create a feature branch, push that branch, and open a PR for every change. The user reviews and merges PRs.
+A task is complete only when its requested behavior is implemented, its relevant platform callers are accounted for, the changed path has been exercised, and its review state is clean or explicitly reported as pending user action.
