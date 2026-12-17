@@ -37,7 +37,17 @@ sudo nixos-rebuild switch --flake .#nixos --impure
 
 `nixosConfigurations.nixos` manages the boot/system configuration and activates Home Manager for the main user. `--impure` permits the optional work email override from `$EMAIL`; the NixOS username and hardware remain declarative.
 
-The `nixos` host is configured to remain awake: logind ignores idle, lid, suspend-key, and hibernate-key actions; sleep units are suppressed; and the GNOME user session does not automatically suspend, blank, or lock. To restore normal behavior, remove the corresponding `services.logind.settings`, `systemd.sleep.settings`, `systemd.suppressedSystemUnits`, and Home Manager `dconf.settings` values.
+The `nixos` host is configured to remain awake: logind ignores idle, lid, suspend-key, and hibernate-key actions; sleep units are suppressed; and the GNOME user session does not automatically suspend, blank, or lock. To restore normal behavior, remove the corresponding `services.logind.settings`, `systemd.sleep.settings`, `systemd.suppressedSystemUnits`, and Home Manager `dconf.settings` values, then rebuild.
+
+Because Home Manager cannot clean up dconf keys when no `dconf.settings` database remains configured, reset the five persisted GNOME keys explicitly as the affected desktop user after that rebuild:
+
+```bash
+gsettings reset org.gnome.desktop.session idle-delay
+gsettings reset org.gnome.desktop.screensaver idle-activation-enabled
+gsettings reset org.gnome.desktop.screensaver lock-enabled
+gsettings reset org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type
+gsettings reset org.gnome.settings-daemon.plugins.power sleep-inactive-battery-type
+```
 
 ### macOS — Home Manager (standalone) + optional nix-darwin
 
