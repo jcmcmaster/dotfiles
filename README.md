@@ -126,6 +126,7 @@ git clone https://github.com/jcmcmaster/dotfiles $HOME\Projects\dotfiles
 #   $env:LOCALAPPDATA\nvim           → nvim/
 #   Windows Terminal settings path   → wt/settings.json
 #   $HOME\.ideavimrc                 → idea/.ideavimrc
+#   $HOME\.agents\AGENTS.md          → skills/AGENTS.md
 ```
 
 ### WSL / Ubuntu — ZSH
@@ -137,7 +138,7 @@ chmod +x ~/Projects/dotfiles/zsh/init.sh
 exec zsh
 ```
 
-The bootstrap script handles everything: installs tools, sets ZSH as default, and symlinks `~/.gitconfig` and `~/.config/nvim` into the repo.
+The bootstrap script handles everything: installs tools, sets ZSH as default, and symlinks `~/.gitconfig`, `~/.agents/AGENTS.md`, and `~/.config/nvim` into the repo.
 
 ---
 
@@ -171,6 +172,11 @@ cp -i omp/config.yml "$HOME/.omp/agent/config.yml"
 
 The default is `github-copilot/gpt-6.2-sol` with `high` thinking and no per-subagent
 model overrides. Use `--model` or `--thinking` to change it for one run.
+
+Home Manager on NixOS and macOS, plus the WSL bootstrap, also links
+`skills/AGENTS.md` to the universal user-level location `~/.agents/AGENTS.md`.
+OMP discovers that location automatically. On Windows, create the same link at
+`$HOME\.agents\AGENTS.md` when performing the manual symlinks.
 
 ---
 
@@ -288,8 +294,9 @@ nix/
 ```
 
 Home Manager links the repository's Neovim configuration to `~/.config/nvim`,
-Ghostty configuration to `~/.config/ghostty/config.ghostty`, and OMP
-configuration to `~/.omp/agent/config.yml` on NixOS.
+Ghostty configuration to `~/.config/ghostty/config.ghostty`, global agent
+instructions to `~/.agents/AGENTS.md`, and OMP configuration to
+`~/.omp/agent/config.yml` on NixOS.
 Ghostty finds Fish on `PATH`. Home Manager also generates a user-local
 desktop entry at build time that runs Ghostty directly instead of using D-Bus
 activation.
@@ -360,7 +367,7 @@ Config is loaded via ZSH's `ZDOTDIR` — a single `~/.zshenv` points ZSH at the 
 | Cloud | GitHub CLI, Azure CLI, Terraform |
 | AI | Standalone `copilot` CLI (expected on PATH) |
 
-Also sets up: `ZDOTDIR` via `~/.zshenv`, `~/.gitconfig` symlink, `~/.config/nvim` symlink, default shell → zsh.
+Also sets up: `ZDOTDIR` via `~/.zshenv`, `~/.gitconfig` symlink, `~/.agents/AGENTS.md` symlink, `~/.config/nvim` symlink, default shell → zsh.
 
 Idempotent — safe to re-run. Use `--force` to reinstall Neovim, `--upgrade` to also run `apt upgrade`.
 
@@ -453,8 +460,8 @@ Also sets: relative line numbers, clipboard=unnamed, commentary, ideajoin, hlsea
 | Platform | How configs get deployed |
 |---|---|
 | macOS | `home-manager switch --flake .#home` (or `#work`) for user profile; `sudo darwin-rebuild switch --flake .#home` (or `#work`) for system-level (Homebrew, login shell) |
-| WSL/Linux | `zsh/init.sh` symlinks `.gitconfig` and `nvim/` into place |
-| Windows | Symlink manually from the repo to `$PROFILE`, `$LOCALAPPDATA\nvim`, etc. |
+| WSL/Linux | `zsh/init.sh` symlinks `.gitconfig`, `.agents/AGENTS.md`, and `nvim/` into place |
+| Windows | Symlink manually from the repo to `$PROFILE`, `$LOCALAPPDATA\nvim`, `$HOME\.agents\AGENTS.md`, etc. |
 
 ---
 
